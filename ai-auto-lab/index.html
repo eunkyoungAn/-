@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>AI 활용 스마트 문서작성 | 커리어캐쳐</title>
+<meta name="description" content="Gemini와 Apps Script로 메일을 한 번에 보내고, 시트 한 줄로 카드뉴스를 만드는 실습실.">
+<link rel="stylesheet" href="fonts/pretendard.css">
+<link rel="stylesheet" href="style.css?v=20261128a">
+</head>
+<body>
+<header class="g-header">
+  <div class="wrap">
+    <a class="g-brand" href="#home" aria-label="처음 화면">
+      <div class="g-mark">C</div>
+      <div><strong>AI 활용 스마트 문서작성</strong><span>커리어캐쳐 · AI 업무 활용 과정</span></div>
+    </a>
+    <nav class="g-nav" aria-label="메뉴">
+      <a href="#mail">메일 자동화</a>
+      <a href="#card">카드뉴스</a>
+      <a href="#report">보고서</a>
+      <a href="#data">데이터분석</a>
+      <a href="#hallu">할루시네이션</a>
+      <a href="#track">관심정보 모으기</a>
+      <a href="#quiz">점검</a>
+      <a href="#opinion">의견</a>
+      <details class="menu" id="quickMenu">
+        <summary class="g-home">바로가기</summary>
+        <div class="menu-panel" id="quickPanel"></div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 시작 화면 ================= -->
+  <div id="viewHome">
+    <section class="g-hero hb-hero wrap">
+      <span class="eyebrow">커리어캐쳐 AI 업무 활용 과정</span>
+      <h1>AI 활용 스마트 문서작성</h1>
+      <p class="hero-copy">반복하는 문서 업무를 AI로 줄이는 실습 과정입니다. 메일, 카드뉴스, 보고서, 데이터분석을 직접 만들고, AI의 답을 확인하는 방법까지 익힙니다.</p>
+      <div class="hero-actions">
+        <a class="g-btn" href="#mail">시작하기</a>
+        <span class="hb-pc">코딩을 몰라도 됩니다. <b>AI가 만들고, 사람이 확인하고 결정합니다.</b></span>
+      </div>
+      <ul class="hb-strip" aria-label="과정 특징">
+        <li>실습 60%</li>
+        <li>Gemini · ChatGPT · Claude · Canva</li>
+        <li>다섯 파트</li>
+        <li>결과물 다섯 가지</li>
+      </ul>
+    </section>
+
+    <div class="wrap">
+      <section class="hb-sec" id="sec-course">
+        <div class="hb-head"><h2>오늘 만드는 결과물</h2><p>파트마다 결과물이 하나씩 남습니다. 칸을 누르면 그 파트로 갑니다.</p></div>
+        <div class="hb-cards" id="homeCourse"></div>
+      </section>
+
+      <section class="hb-sec" id="sec-before">
+        <div class="hb-cta">
+          <h2>시작하기 전에</h2>
+          <p>AI 역량검사를 먼저 하고, 이어서 "나는 어떤 AI 사용자일까?"를 맞춰 봅니다.</p>
+          <div class="hb-cta-links">
+            <a class="hb-cta-item" href="ai-test/"><span>맨 처음</span><strong>AI 역량검사</strong><em>연습문제 3개를 풀고, AI에게 보낼 질문을 직접 써서 채점받습니다.</em><b>검사 →</b></a>
+            <a class="hb-cta-item" href="who/"><span>그다음</span><strong>나는 어떤 AI 사용자?</strong><em>다른 사람의 이야기를 읽고 레벨을 맞춰 본 뒤, 내 레벨을 확인합니다.</em><b>맞춰 보기 →</b></a>
+          </div>
+          <p class="local-note">레벨 기준은 이 수업을 위해 임의로 정한 것입니다. 참고용으로만 봅니다.</p>
+          <div class="start-row">
+            <div class="start-item"><b>준비 1</b><strong>계정 로그인</strong><p>크롬에서 Google 계정으로 로그인합니다. ChatGPT와 Claude에도 로그인합니다.</p></div>
+            <div class="start-item"><b>준비 2</b><strong>Canva 가입</strong><p><a href="https://www.canva.com" target="_blank" rel="noopener noreferrer">canva.com</a>에 Google 계정으로 무료 가입합니다. 카드뉴스 디자인에 필요합니다.</p></div>
+            <div class="start-item"><b>준비 3</b><strong>예시 정보만 사용</strong><p>메일은 내 주소와 동의받은 주소로만 보냅니다. 실습 파일은 모두 가상자료입니다.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hb-sec" id="sec-ai">
+        <div class="hb-head"><h2>AI 사용 현황</h2><p>우리나라에서 생성형 AI를 얼마나 쓰고, 얼마나 믿는지 먼저 봅니다.</p></div>
+        <div class="stat3">
+          <div class="stat"><em>생성형 AI 경험률</em><strong>44.5%</strong><div class="cap">2024년 33.3% → 2025년 44.5%</div><p>1년 사이 11.2%p 증가</p></div>
+          <div class="stat"><em>사무직 경험률</em><strong>71.9%</strong><div class="cap">직업별로 가장 높음</div><p>문서·메일·홍보물 업무에서 가장 먼저 사용</p></div>
+          <div class="stat"><em>정보·결과물을 믿는다</em><strong>54.7%</strong><div class="cap">절반 남짓만 결과를 신뢰</div><p>AI 결과물은 사람이 확인하고 사용</p></div>
+        </div>
+        <p class="local-note">출처: 과학기술정보통신부, 「2025 인터넷이용실태조사」 결과 발표(2026. 3. 31.)</p>
+        <div class="go-studio"><p><b>장표로 자세히 보기</b> — 서비스별 이용, 오늘 쓰는 AI, 맡길 일 고르는 기준, 사람이 확인할 것.</p><a class="g-btn" href="#start">장표로 보기</a></div>
+      </section>
+
+      <div id="homeParts"></div>
+
+      <section class="hb-sec" id="sec-hallu">
+        <div class="hb-head"><h2>할루시네이션</h2><p>AI가 사실이 아닌 내용을 그럴듯하게 답하는 현상입니다. OpenAI와 Anthropic의 공식 문서를 기준으로 정리했습니다.</p></div>
+
+        <div class="hx-key"><small>결론부터</small><strong>AI의 답은 초안입니다. 모르면 모른다고 말하게 하고, 자료에 근거하게 하고, 따로 검증합니다.</strong></div>
+
+        <h3 class="dl-h">왜 생기는가</h3>
+        <div class="hx-flow">
+          <div><b>1 · 자료에 없는 질문</b><strong>"지난달 교육 만족도 평균이 몇 점이었지?"</strong><span>AI에게 준 자료에는 그 수치가 없음</span></div><i aria-hidden="true">→</i>
+          <div><b>2 · 모른다고 하지 않고 추측</b><strong>"모름"보다 추측이 유리</strong><span>찍으면 점수, "모름"은 0점으로 평가받아 왔기 때문</span></div><i aria-hidden="true">→</i>
+          <div class="bad"><b>3 · 그럴듯한 오답</b><strong>"4.6점입니다."</strong><span>근거 없이 자신 있게 답함 = 할루시네이션</span></div>
+        </div>
+        <div class="hx-cases"><b>사무실에서 흔한 상황</b>
+          <span>회의록에 없는 담당자와 기한을 채워 넣음</span>
+          <span>없는 규정 조항 번호를 지어냄</span>
+          <span>존재하지 않는 통계와 출처를 인용함</span>
+          <span>엑셀에 없는 합계를 계산한 것처럼 적음</span>
+        </div>
+        <p class="hx-src">[자료 근거] 원인 설명: OpenAI, <a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener noreferrer">Why language models hallucinate</a> (2025. 9. 5.)<br>[추론·제안] 대화와 상황 예시는 이해를 돕기 위해 사무 업무에 맞춰 만든 것입니다.</p>
+
+        <h3 class="dl-h">줄이는 방법 세 가지 · 회사별 비교</h3>
+        <div class="hx-three">
+          <article><header><span class="hx-shape c"><i>1</i></span><em>요청하기 전</em><strong>모르면 모른다고</strong></header><div class="hx-who"><b>OpenAI</b><span>오답보다 답변 보류가 나음. 불확실성 표현에 부분 점수</span></div><div class="hx-who an"><b>Anthropic</b><span>"모른다"고 답해도 된다고 명시적으로 허락</span></div></article>
+          <article><header><span class="hx-shape q"><i>2</i></span><em>요청할 때</em><strong>자료에 근거해서</strong></header><div class="hx-who"><b>OpenAI</b><span>근거가 될 참고 텍스트 제공. 검색(RAG) 활용</span></div><div class="hx-who an"><b>Anthropic</b><span>원문을 먼저 인용하게 함. 제공한 문서만 쓰게 함</span></div></article>
+          <article><header><span class="hx-shape d"><i>3</i></span><em>답을 받은 뒤</em><strong>따로 검증하기</strong></header><div class="hx-who"><b>OpenAI</b><span>사실 확인 단계 추가. 질문-정답 20쌍 이상으로 평가. 실패 비용이 큰 일은 사람이 판단</span></div><div class="hx-who an"><b>Anthropic</b><span>주장마다 근거 인용. 여러 번 실행해 어긋나는 곳 확인. 추론 과정을 살펴 잘못된 가정 찾기. 나온 답을 다시 넣어 검증</span></div></article>
+        </div>
+        <div class="hx-cases row1"><b>OpenAI가 권하는 프롬프트 작성법</b>
+          <span>지침을 명확히 쓰기</span><span>복잡한 작업 나누기</span><span>단계적으로 생각할 시간 주기</span><span>참고 텍스트 제공하기</span><span>외부 도구 쓰기</span><span>퓨샷 예시 주기</span><span>바꿀 때마다 테스트하기</span>
+        </div>
+        <p class="hx-src">[자료 근거] OpenAI, <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy" target="_blank" rel="noopener noreferrer">Optimizing LLM Accuracy</a> · Anthropic, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener noreferrer">Reduce hallucinations</a> (접속일 2026. 11. 26.)</p>
+
+        <h3 class="dl-h">용어 풀이 · 제로샷과 퓨샷</h3>
+        <div class="hx-two">
+          <article><header><em>예시 0개</em><strong>제로샷 (zero-shot)</strong><p>예시 없이 지시만 합니다.</p></header>
+            <div class="hx-ex"><b>요청 예</b><span>이 후기를 긍정/부정으로 분류해줘.<br>"배송이 빨라요"</span></div>
+            <div class="hx-when"><b>쓸 때</b><span>간단한 일, 빠르게 물을 때</span></div></article>
+          <article class="on"><header><em>예시 2~5개</em><strong>퓨샷 (few-shot)</strong><p>예시를 먼저 보여 주고 지시합니다.</p></header>
+            <div class="hx-ex"><b>요청 예</b><span>"포장이 꼼꼼해요" → 긍정<br>"설명과 달라요" → 부정<br>"배송이 빨라요" → ?</span></div>
+            <div class="hx-when"><b>쓸 때</b><span>원하는 형식과 판단 기준이 분명할 때</span></div></article>
+        </div>
+        <p class="hx-src">[일반 지식] 예시를 주면 AI가 형식과 기준을 추측하지 않고 따라 합니다. OpenAI 가이드는 "퓨샷 예시 주기"를 정확도를 높이는 방법으로 꼽습니다.</p>
+
+        <h3 class="dl-h">용어 풀이 · 검색(RAG) <span class="hx-full">Retrieval-Augmented Generation · 검색 증강 생성</span><small class="hx-read">리트리벌 어그멘티드 제너레이션</small></h3>
+        <div class="rag-wrap"><svg class="rag-svg" viewBox="0 0 980 300" role="img" aria-labelledby="ragT ragD">
+          <title id="ragT">검색(RAG)이 작동하는 순서</title>
+          <desc id="ragD">사람이 질문하면, 문서함에서 관련 자료를 찾고, 찾은 자료와 질문을 함께 AI에게 주어, 자료에 근거한 답을 받는 흐름</desc>
+          <!-- 1 질문 -->
+          <circle class="ln fs" cx="78" cy="96" r="20"/><path class="ln fs" d="M44 168 q34 -62 68 0 z"/>
+          <path class="ln fs" d="M112 44 h70 a10 10 0 0 1 10 10 v28 a10 10 0 0 1 -10 10 h-44 l-14 14 v-14 h-12 a10 10 0 0 1 -10 -10 v-28 a10 10 0 0 1 10 -10 z"/>
+          <text class="t" x="147" y="75" text-anchor="middle">?</text>
+          <path class="ln ac" d="M212 118 H264"/><path class="fa" d="M264 110 l14 8 l-14 8 z"/>
+          <!-- 2 자료 검색 -->
+          <rect class="ln fs" x="296" y="48" width="92" height="116" rx="8"/><rect class="ln fs" x="312" y="62" width="92" height="116" rx="8"/><rect class="ln fs" x="328" y="76" width="92" height="116" rx="8"/>
+          <path class="ln" d="M344 104 h60 M344 122 h60 M344 140 h40"/>
+          <circle class="ln fs" cx="420" cy="72" r="24"/><path class="ln thick" d="M437 89 l20 20"/>
+          <path class="ln ac" d="M470 118 H522"/><path class="fa" d="M522 110 l14 8 l-14 8 z"/>
+          <!-- 3 자료 + 질문 → AI -->
+          <rect class="fa" x="556" y="58" width="150" height="120" rx="22"/>
+          <text class="tw big" x="631" y="130" text-anchor="middle">AI</text>
+          <rect class="ln fs" x="540" y="42" width="46" height="56" rx="6"/><path class="ln" d="M550 58 h26 M550 70 h26 M550 82 h16"/>
+          <circle class="ln fs" cx="700" cy="60" r="18"/><text class="t" x="700" y="67" text-anchor="middle">?</text>
+          <path class="ln ac" d="M724 118 H776"/><path class="fa" d="M776 110 l14 8 l-14 8 z"/>
+          <!-- 4 근거 있는 답 -->
+          <rect class="ln fs" x="806" y="44" width="134" height="148" rx="10"/>
+          <path class="ln" d="M824 74 h98 M824 96 h98 M824 118 h70"/>
+          <rect class="fl" x="824" y="140" width="98" height="30" rx="6"/><text class="tsm" x="873" y="160" text-anchor="middle">출처: 3쪽</text>
+          <circle class="fa" cx="938" cy="46" r="18"/><path class="ck" d="M929 46 l7 7 l12 -13"/>
+          <!-- 설명 -->
+          <text class="t" x="112" y="232" text-anchor="middle">① 질문</text><text class="ts" x="112" y="256" text-anchor="middle">사용자가 묻습니다</text>
+          <text class="t" x="372" y="232" text-anchor="middle">② 자료 검색</text><text class="ts" x="372" y="256" text-anchor="middle">내 문서나 웹에서 찾습니다</text>
+          <text class="t" x="631" y="232" text-anchor="middle">③ 자료 + 질문</text><text class="ts" x="631" y="256" text-anchor="middle">찾은 자료를 함께 줍니다</text>
+          <text class="t" x="873" y="232" text-anchor="middle">④ 근거 있는 답</text><text class="ts" x="873" y="256" text-anchor="middle">자료를 보고 답합니다</text>
+        </svg></div>
+        <div class="hx-two rag-vs">
+          <article><header><em>검색 없이</em><strong>기억으로 답함</strong><p>자료에 없는 내용은 추측할 수 있습니다. 출처를 확인하기 어렵습니다.</p></header></article>
+          <article class="on"><header><em>검색(RAG)</em><strong>찾은 자료로 답함</strong><p>답의 근거가 자료에 있습니다. 출처를 원문과 대조할 수 있습니다.</p></header></article>
+        </div>
+        <p class="hx-src">[일반 지식] 오늘 실습에서 회의록과 엑셀을 첨부하고 "첨부한 자료만 보고"라고 요청한 것이 같은 원리입니다.<br>[자료 근거] 관련 없는 자료가 섞이면 오히려 정확도가 떨어진 사례가 있어, 효과를 평가하면서 도입합니다. (OpenAI, Optimizing LLM Accuracy)</p>
+
+        <h3 class="dl-h">내 프롬프트에 넣는 다섯 가지</h3>
+        <ol class="hx-five"><li><b>1</b><strong>"확인 필요" 표시</strong><span>확인되지 않은 내용은 "확인 필요"로 표시하게 함</span></li><li><b>2</b><strong>자료 범위 제한</strong><span>자료를 먼저 주고 "제공 자료만 사용"으로 묶음</span></li><li><b>3</b><strong>인용 먼저</strong><span>긴 문서는 원문 인용과 쪽수부터 뽑게 함</span></li><li><b>4</b><strong>검증 한 번 더</strong><span>근거 인용이 없는 주장은 삭제하게 함</span></li><li><b>5</b><strong>사람이 대조</strong><span>수치·서지는 두세 번 돌려 비교한 뒤 원자료와 대조</span></li></ol>
+        <p class="hx-src">[추론·제안] 두 회사의 권고를 바탕으로 한 현장 적용 제안</p>
+
+        <div class="hx-key end"><small>다시 결론</small><strong>줄일 수는 있어도 없앨 수는 없습니다. 중요한 정보의 마지막 확인은 사람이 합니다.</strong></div>
+
+        <details class="fold cn-fold"><summary>참고 자료와 확인 필요 사항</summary><div class="fold-b">
+          <ul class="plain">
+            <li>Anthropic. Reduce hallucinations. Claude Platform Docs. <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener noreferrer">platform.claude.com</a> (접속일 2026. 11. 26.)</li>
+            <li>OpenAI. (2025. 9. 5.). Why language models hallucinate. <a href="https://openai.com/index/why-language-models-hallucinate/" target="_blank" rel="noopener noreferrer">openai.com</a></li>
+            <li>OpenAI. Optimizing LLM Accuracy. OpenAI API Docs. <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy" target="_blank" rel="noopener noreferrer">원문</a> · <a href="https://developers.openai.com/ko-KR/api/docs/guides/optimizing-llm-accuracy" target="_blank" rel="noopener noreferrer">한국어판</a></li>
+          </ul>
+          <ul class="plain">
+            <li>[확인 필요] Anthropic 문서는 수시로 갱신되어 작성·수정 연도가 표시되어 있지 않습니다.</li>
+            <li>[확인 필요] OpenAI 가이드는 한국어판을 바탕으로 정리했습니다. 인용할 때는 원문을 확인합니다.</li>
+            <li>[확인 필요] OpenAI 블로그 글의 바탕이 된 연구 논문의 서지정보는 확인하지 않았습니다.</li>
+          </ul></div></details>
+      </section>
+
+      <section class="hb-sec" id="sec-track">
+        <div class="hb-head"><h2>관심정보 모으기</h2><p>관심 주제의 새 소식을 AI가 정해진 시간에 찾아 정리해 주도록 맡기는 방법입니다. ChatGPT, Gemini, Claude 세 곳 모두 정리했습니다.</p></div>
+
+        <div class="hx-key"><small>결론부터</small><strong>요청문 하나를 "매일 아침 반복"으로 예약해 두면, 찾아보지 않아도 소식이 정리되어 옵니다.</strong></div>
+
+        <h3 class="dl-h">공통 순서</h3>
+        <div class="hx-flow">
+          <div><b>1 · 주제 정하기</b><strong>무엇을 따라갈지 한 줄로</strong><span>예: 생성형 AI 교육, 직업상담 정책, 우리 기관 지원사업</span></div><i aria-hidden="true">→</i>
+          <div><b>2 · 요청문 예약하기</b><strong>언제, 몇 개, 어떤 형식으로</strong><span>아래 요청문을 복사해 주제만 바꿔 보냄</span></div><i aria-hidden="true">→</i>
+          <div class="good"><b>3 · 받아서 확인하기</b><strong>출처 링크를 눌러 대조</strong><span>AI가 모은 소식도 초안. 중요한 것은 원문 확인</span></div>
+        </div>
+
+        <h3 class="dl-h">복사해서 쓰는 요청문</h3>
+        <div id="trackPrompt"></div>
+
+        <h3 class="dl-h">세 곳에서 예약하는 방법</h3>
+        <div class="hx-three tk-three">
+          <article class=""><header><em>예약 작업 (Scheduled tasks)</em><strong>ChatGPT</strong></header><div class="hx-who"><b>무료 계정</b><span>사용 가능. 동시에 3개, 하루 1회까지, 아침·오후·밤 같은 시간대로 실행</span></div><div class="hx-who"><b>만드는 법</b><span>채팅에서 요청문을 보내고 "매일 아침 반복해줘"라고 요청. 또는 [Scheduled] 화면에서 직접 만들기</span></div><div class="hx-who"><b>유료 계정</b><span>Plus는 동시에 5개. 정확한 시각 지정, 1시간 간격까지 가능</span></div></article>
+          <article class=""><header><em>예약 작업 (Schedules)</em><strong>Gemini</strong></header><div class="hx-who"><b>무료 계정</b><span>개인 Google 계정(만 18세 이상)으로 하루 1회, 대략적인 시간대, 동시에 10개. 활동 기록 저장이 켜져 있어야 함</span></div><div class="hx-who"><b>만드는 법</b><span>채팅에서 할 일과 시간을 함께 말하기. 또는 [Scheduled] 화면에서 만들기</span></div><div class="hx-who"><b>유료 계정</b><span>Google AI Pro·Ultra는 정확한 시각, 하루 여러 번, 동시에 50개</span></div></article>
+          <article class=""><header><em>예약 작업 (Scheduled tasks)</em><strong>Claude</strong></header><div class="hx-who"><b>무료 계정</b><span>예약 기능 없음 (유료 플랜 전용)</span></div><div class="hx-who"><b>무료에서는</b><span>프로젝트 지침에 요청문을 저장해 두고, 볼 때마다 "오늘 소식 정리해줘" 한 줄로 직접 실행</span></div><div class="hx-who"><b>유료 계정</b><span>대화에서 할 일과 주기를 말한 뒤 [Schedule] 누르기. 또는 왼쪽 [Scheduled] → [New task]</span></div></article>
+        </div>
+        <p class="hx-src">[자료 근거] 각 회사 도움말 기준(접속일 2026. 11. 28.). OpenAI, <a href="https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt" target="_blank" rel="noopener noreferrer">Scheduled tasks in ChatGPT</a> · Google, <a href="https://support.google.com/gemini/answer/17094710" target="_blank" rel="noopener noreferrer">Create &amp; manage schedules for tasks in Gemini</a> · Anthropic, <a href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork" target="_blank" rel="noopener noreferrer">Schedule recurring tasks in Claude Cowork</a></p>
+
+        <h3 class="dl-h">잘 모으는 요령</h3>
+        <ol class="hx-five tk-four">
+          <li><b>1</b><strong>주제는 좁게</strong><span>"AI"보다 "공공기관 AI 교육 지원사업"처럼 구체적으로</span></li>
+          <li><b>2</b><strong>개수와 기간을 정하기</strong><span>"최근 24시간, 3~5개"처럼 범위를 정해 줌</span></li>
+          <li><b>3</b><strong>출처를 요구하기</strong><span>기관 이름, 링크, 날짜를 함께 적게 함</span></li>
+          <li><b>4</b><strong>없으면 없다고</strong><span>새 소식이 없을 때 억지로 채우지 않게 함</span></li>
+        </ol>
+
+        <div class="hx-key end"><small>다시 결론</small><strong>모으는 일은 AI에게, 믿을지 판단하는 일은 사람이 합니다. 링크를 눌러 원문을 확인합니다.</strong></div>
+
+        <details class="fold cn-fold"><summary>확인 필요 사항</summary><div class="fold-b">
+          <ul class="plain">
+            <li>[확인 필요] 무료 계정의 개수·횟수 한도는 자주 바뀝니다. 수업 전에 각 도움말에서 다시 확인합니다.</li>
+            <li>[확인 필요] 메뉴 이름은 영어 도움말 기준입니다. 한국어 화면에서는 "예약" 같은 다른 이름으로 보일 수 있습니다.</li>
+            <li>[확인 필요] Gemini 도움말은 페이지 판에 따라 조건이 다르게 적혀 있습니다. 내 계정에서 예약이 만들어지는지 먼저 시험합니다.</li>
+            <li>[확인 필요] 새 소식을 찾으려면 웹 검색 기능이 켜져 있어야 합니다.</li>
+          </ul></div></details>
+      </section>
+
+      <section class="hb-sec" id="sec-quiz">
+        <div class="hb-head"><h2>점검</h2><p>오늘 실습을 다섯 문제로 정리합니다. 보기를 누르면 정답과 풀이가 바로 나옵니다.</p></div>
+        <div id="quizBox"></div>
+      </section>
+
+      <section class="hb-sec" id="sec-opinion">
+        <div class="hb-head"><h2>의견 주세요!</h2><p>다음 교육에서 배우고 싶은 과정을 적어 주세요. 강사에게 메일로 전달됩니다.</p></div>
+        <div class="op-box">
+          <label for="opText">다음 교육에서 어떤 과정을 배우고 싶으신가요?</label>
+          <textarea id="opText" placeholder="예: 엑셀 보고서 자동화, 발표 자료 만들기, 업무용 챗봇 만들기"></textarea>
+          <label for="opName">이름 또는 소속 (선택)</label>
+          <input id="opName" type="text" autocomplete="off" placeholder="적지 않아도 됩니다">
+          <div class="op-actions">
+            <a class="g-btn" id="opGmail" target="_blank" rel="noopener noreferrer">Gmail로 보내기</a>
+            <a class="g-btn ghost" id="opMail">메일 앱으로 보내기</a>
+          </div>
+          <p class="op-msg" id="opMsg" aria-live="polite"></p>
+          <ol class="op-how"><li>의견을 적고 <b>[Gmail로 보내기]</b>를 누릅니다.</li><li>새 창에 받는 사람과 내용이 채워진 메일이 열립니다.</li><li>그 창에서 <b>[보내기]</b>를 누르면 강사에게 전달됩니다.</li></ol>
+        </div>
+      </section>
+
+      <section class="hb-sec" id="sec-materials">
+        <div class="hb-head"><h2>자료실</h2><p>실습 파일과, 복사해서 쓰는 요청문·지침·참고 코드를 한곳에 모았습니다.</p></div>
+        <div id="materialBox"></div>
+      </section>
+
+      <section class="hb-sec" id="sec-practice">
+        <div class="hb-head"><h2>개인 연습실</h2><p>수업 뒤에 혼자 이어서 연습하는 곳입니다. 일상의 일로 해 봐도 좋습니다.</p></div>
+        <div class="hb-team">
+          <a class="hb-member" href="#check"><span>혼자 해 보기</span><strong>체크하고 프롬프트로 적용 시작하기</strong><em>열기 →</em></a>
+          <a class="hb-member" href="../prompt-practice/"><span>질문 연습</span><strong>질문 구조 연습</strong><em>열기 →</em></a>
+          <a class="hb-member" href="ai-test/"><span>다시 풀기</span><strong>AI 역량검사</strong><em>열기 →</em></a>
+        </div>
+        <div class="progress-card" aria-label="내 진행 상황">
+          <div class="progress-number"><span id="pgNum">0 / 21</span><small>검수까지 마친 단계</small></div>
+          <div class="progress-track"><span id="pgBar"></span></div>
+          <div class="progress-copy">검수 항목을 모두 확인한 단계를 셉니다. 메모와 검수 표시는 이 기기에만 저장됩니다.</div>
+        </div>
+      </section>
+
+      <section class="hb-sec" id="sec-info">
+        <div class="hb-head"><h2>안내</h2><p>학습 목표, 업무에 쓸 때 주의할 점, 막힐 때 해결 방법, 참고 자료입니다.</p></div>
+        <div class="hb-folds">
+        <details class="fold cn-fold" id="sec-goals"><summary>학습 목표</summary><div class="fold-b">
+          <ol class="plain">
+            <li>AI에게 맡길 일과 사람이 할 일을 나눌 수 있다.</li>
+            <li>제미나이에게 받은 코드로 시트 목록대로 메일을 보낼 수 있다.</li>
+            <li>프로젝트에 지침을 저장하고 카드뉴스, 회의록 요약, 데이터 분석 보고서를 만들 수 있다.</li>
+            <li>AI의 답을 원문과 대조해 확인할 수 있다.</li>
+          </ol></div></details>
+        <details class="fold cn-fold" id="sec-safety"><summary>실제 업무에 쓸 때</summary><div class="fold-b">
+          <div class="safety-box wide"><strong>AI가 작성하고, 사람이 확인합니다.</strong>
+            <ul class="plain">
+              <li>메일은 받는 사람의 수신 동의를 먼저 확인합니다.</li>
+              <li>개인 Gmail 계정은 Apps Script로 하루 100명까지 보낼 수 있습니다. 인원이 많으면 나눠 보냅니다.</li>
+              <li>카드뉴스의 가격·제품 사양과 보고서의 이름·날짜·수치는 원자료와 대조합니다.</li>
+              <li>실제 고객·수강생 정보와 내부자료는 기관 지침을 확인한 뒤에 올립니다.</li>
+            </ul></div></div></details>
+        <details class="fold cn-fold" id="sec-help"><summary>막힐 때</summary><div class="fold-b"><div id="helpList"></div></div></details>
+        <details class="fold cn-fold" id="sec-sources"><summary>참고 자료</summary><div class="fold-b">
+          <ol class="plain-ol" id="sourceList"></ol>
+          <p class="local-note">Gemini·ChatGPT·Claude·Apps Script 화면의 버튼 이름과 무료 한도, 발송 한도는 바뀔 수 있습니다.</p></div></details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= START 장표 ================= -->
+  <div id="viewStart" class="deck-shell wrap" hidden>
+    <div class="deck-top">
+      <nav class="breadcrumb" aria-label="현재 위치"><a href="#home">처음</a><span>›</span><span>START</span><span>›</span><span id="deckWhere"></span></nav>
+      <div class="deck-tabs" id="deckTabs" role="tablist" aria-label="네 가지 키워드"></div>
+    </div>
+    <article class="slide" id="deckSlide" aria-live="polite"></article>
+    <div class="deck-ctrl">
+      <button class="g-btn ghost" type="button" id="deckPrev">← 이전</button>
+      <div class="deck-dots" id="deckDots"></div>
+      <button class="g-btn" type="button" id="deckNext">다음 →</button>
+    </div>
+    <p class="local-note deck-hint">키보드 ← → 로도 넘길 수 있습니다.</p>
+  </div>
+
+  <!-- ================= 단계 화면 ================= -->
+  <div id="viewStage" class="lesson-shell wrap" hidden>
+    <nav class="breadcrumb" aria-label="현재 위치"><a href="#home">처음</a><span>›</span><span id="bcStage"></span></nav>
+    <header class="lesson-hero">
+      <span class="eyebrow" id="shEyebrow"></span>
+      <h1 id="shTitle"></h1>
+      <p id="shSum"></p>
+      <div class="hero-meta" id="shMeta"></div>
+    </header>
+    <div class="lesson-layout">
+      <aside class="toc" aria-label="단계 목차" id="stageToc"></aside>
+      <article class="lesson-content" id="stageBody"></article>
+    </div>
+  </div>
+</main>
+
+<footer class="g-footer"><div class="wrap">
+  <span>커리어캐쳐 AI 활용 스마트 문서작성 · 실습 주소와 예시 카드뉴스는 교육·실습용 자료입니다.</span>
+  <span>이 화면은 입력한 내용을 어디에도 보내지 않습니다. 메모와 검수 표시는 이 기기에만 저장됩니다.</span>
+  <span class="g-contact"><strong>CareerCatcher</strong> 안은경 · <a href="mailto:dms5147@gmail.com">dms5147@gmail.com</a></span>
+</div></footer>
+
+<script src="data.js?v=20261128a"></script>
+<script src="code.js?v=20261128a"></script>
+<script src="app.js?v=20261128a"></script>
+</body>
+</html>
