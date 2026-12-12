@@ -126,11 +126,13 @@ function lightAt(x,z){
 
 /* ---------- 숲 ---------- */
 const CABIN={x:15,z:-12.5};
+const MOON_AZ=-2.05;
 const trees=[];
 for(let i=0;i<230;i++){
   const a=R()*Math.PI*2,r=12.5+52*Math.pow(R(),1.45);
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.hypot(x-CABIN.x,z-CABIN.z)<5.2)continue;
+  if(r<46&&Math.abs(((a-MOON_AZ+Math.PI)%6.2832+6.2832)%6.2832-Math.PI)<0.17)continue; // 달이 보이는 숲 틈
   const n=6+(R()*4|0),j=[];for(let k=0;k<=n;k++)j.push(0.8+R()*0.4);
   const h=6.5+R()*8.5;
   trees.push({x:x,z:z,r:r,h:h,w:h*(0.34+R()*0.1),n:n,j:j,seed:R()*10});
@@ -151,7 +153,7 @@ for(let i=0;i<1600;i++){const a=R()*6.283,y=0.03+R()*0.97,hh=Math.sqrt(1-y*y),b=
 stars.sort((a,b)=>a.c-b.c);
 const SC=['#ffffff','#bcd0ff','#ffe2bd'];
 const tufts=[];for(let i=0;i<850;i++){const a=R()*6.283,d=1.5+15*Math.sqrt(R());tufts.push({x:Math.cos(a)*d,z:Math.sin(a)*d,d:d,h:0.08+R()*0.16,l:(R()-.5)*0.6});}
-const MOON={x:Math.cos(-0.75)*Math.cos(0.5),y:Math.sin(0.5),z:Math.sin(-0.75)*Math.cos(0.5)};
+const MOON={x:Math.cos(MOON_AZ)*Math.cos(0.4),y:Math.sin(0.4),z:Math.sin(MOON_AZ)*Math.cos(0.4)};
 const flies=[];for(let i=0;i<170;i++)flies.push({a:R()*6.3,r:3.5+R()*22,y:0.3+R()*3.2,p:R()*6.3,sp:(R()-.5)*0.08,w:0.6+R()});
 
 /* ---------- 입자 ---------- */
@@ -380,7 +382,9 @@ function frame(time,dt){
     else{ctx.globalAlpha=a;ctx.fillRect(q.x,q.y,st.sz,st.sz);}}
   ctx.globalAlpha=1;
   const mq=projDir(MOON.x,MOON.y,MOON.z);
-  if(mq){ctx.globalCompositeOperation='lighter';spr(SP.moon,mq.x,mq.y,120,0.2);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#d9e1f2';ctx.beginPath();ctx.arc(mq.x,mq.y,13,0,6.283);ctx.fill();ctx.fillStyle='#050812';ctx.beginPath();ctx.arc(mq.x+6,mq.y-3,12,0,6.283);ctx.fill();}
+  if(mq){const mr=Math.max(20,F*0.044);ctx.globalCompositeOperation='lighter';spr(SP.moon,mq.x,mq.y,mr*11,0.3);spr(SP.moon,mq.x,mq.y,mr*4,0.55);ctx.globalCompositeOperation='source-over';
+    let mg=ctx.createRadialGradient(mq.x-mr*0.3,mq.y-mr*0.3,mr*0.1,mq.x,mq.y,mr);mg.addColorStop(0,'#fffdf2');mg.addColorStop(0.7,'#e9edf8');mg.addColorStop(1,'#c3cde6');ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mq.x,mq.y,mr,0,6.283);ctx.fill();
+    ctx.fillStyle='rgba(120,135,170,.22)';for(const c of [[-.3,-.2,.26],[.25,-.38,.17],[.12,.3,.3],[-.42,.32,.14],[.5,.08,.12]]){ctx.beginPath();ctx.arc(mq.x+c[0]*mr,mq.y+c[1]*mr,c[2]*mr,0,6.283);ctx.fill();}}
   if(shoot){shoot.t+=dt/0.8;const u=shoot.t;if(u>=1)shoot=null;else{ctx.strokeStyle='rgba(255,255,255,'+(Math.sin(Math.PI*u)*0.8).toFixed(2)+')';ctx.lineWidth=1.2;ctx.beginPath();const x=shoot.x+shoot.dx*u,y=shoot.y+shoot.dy*u;ctx.moveTo(x,y);ctx.lineTo(x-shoot.dx*0.22,y-shoot.dy*0.22);ctx.stroke();}}
   // 먼 능선
   ctx.fillStyle='#04070d';ctx.beginPath();ctx.moveTo(0,hy+1);
