@@ -2,7 +2,7 @@
 # Lives in the notification area (the "^" next to the clock).
 # Menu: turn on / turn off / run at startup / quit.
 # This file is ASCII-only on purpose, so it runs the same under any code page.
-param([switch]$Tray)   # -Tray : start with the tray icon only (used at Windows startup)
+param([switch]$IconOnly)   # -IconOnly : start with the tray icon only (used at Windows startup)
 
 $created = $false
 $mutex = New-Object System.Threading.Mutex($true, 'CareerCatcherCampfire', [ref]$created)
@@ -14,7 +14,7 @@ $script:FullScreen = $false       # $true : open full screen (leave with F11)
 # -------------------------------------------------------------------------
 
 $script:Html    = Join-Path $PSScriptRoot 'index.html'
-$script:Profile = Join-Path $env:LOCALAPPDATA 'CareerCatcherCampfire\browser'
+$script:BrowserData = Join-Path $env:LOCALAPPDATA 'CareerCatcherCampfire\browser'
 $script:RunKey  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $script:RunName = 'CareerCatcherCampfire'
 $script:proc    = $null
@@ -54,10 +54,10 @@ try {
         }
         $url  = ([System.Uri]$script:Html).AbsoluteUri
         # Own profile folder: the window becomes its own process, so "turn off" can close it.
-        $args = @("--app=$url", "--user-data-dir=`"$($script:Profile)`"", '--no-first-run',
+        $browserArgs = @("--app=$url", "--user-data-dir=`"$($script:BrowserData)`"", '--no-first-run',
                   '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required')
-        if ($script:FullScreen) { $args += '--start-fullscreen' } else { $args += "--window-size=$($script:WindowSize)" }
-        $script:proc = Start-Process -FilePath $exe -ArgumentList $args -PassThru
+        if ($script:FullScreen) { $browserArgs += '--start-fullscreen' } else { $browserArgs += "--window-size=$($script:WindowSize)" }
+        $script:proc = Start-Process -FilePath $exe -ArgumentList $browserArgs -PassThru
     }
 
     function Stop-Fire {
@@ -76,7 +76,7 @@ try {
 
     function Set-AutoStart([bool]$on) {
         if ($on) {
-            $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "' + $PSCommandPath + '" -Tray'
+            $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "' + $PSCommandPath + '" -IconOnly'
             Set-ItemProperty -Path $script:RunKey -Name $script:RunName -Value $cmd
         } else {
             Remove-ItemProperty -Path $script:RunKey -Name $script:RunName -ErrorAction SilentlyContinue
@@ -100,9 +100,9 @@ try {
         (New-Object System.Drawing.Point(12, 21)), (New-Object System.Drawing.Point(16, 11)), (New-Object System.Drawing.Point(20, 21))))
     $g.Dispose()
 
-    $script:tray = New-Object System.Windows.Forms.NotifyIcon
-    $script:tray.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
-    $script:tray.Text = $txtTitle
+    $script:notify = New-Object System.Windows.Forms.NotifyIcon
+    $script:notify.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+    $script:notify.Text = $txtTitle
 
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
     $script:miOn   = $menu.Items.Add($txtOn)
@@ -117,7 +117,7 @@ try {
     $script:miAuto.Add_Click({ Set-AutoStart (-not (Test-AutoStart)) })
     $script:miQuit.Add_Click({
         Stop-Fire
-        $script:tray.Visible = $false
+        $script:notify.Visible = $false
         [System.Windows.Forms.Application]::Exit()
     })
     # refresh the menu state each time it opens
@@ -127,12 +127,12 @@ try {
         $script:miOff.Enabled  = $on
         $script:miAuto.Checked = Test-AutoStart
     })
-    $script:tray.ContextMenuStrip = $menu
+    $script:notify.ContextMenuStrip = $menu
     # double-click the icon: toggle on / off
-    $script:tray.Add_MouseDoubleClick({ if (Test-FireOn) { Stop-Fire } else { Start-Fire } })
-    $script:tray.Visible = $true
+    $script:notify.Add_MouseDoubleClick({ if (Test-FireOn) { Stop-Fire } else { Start-Fire } })
+    $script:notify.Visible = $true
 
-    if (-not $Tray) { Start-Fire }
+    if (-not $IconOnly) { Start-Fire }
     [System.Windows.Forms.Application]::Run()
 }
 catch {
@@ -142,6 +142,6 @@ catch {
     } catch { }
 }
 finally {
-    if ($script:tray) { $script:tray.Visible = $false; $script:tray.Dispose() }
+    if ($script:notify) { $script:notify.Visible = $false; $script:notify.Dispose() }
     try { $mutex.ReleaseMutex() } catch { }
 }
