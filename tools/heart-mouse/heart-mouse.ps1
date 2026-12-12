@@ -36,7 +36,10 @@ public static class HeartNative {
 
     # Korean UI text built from code points (keeps this file ASCII)
     $txtTitle = -join [char[]](0xD558, 0xD2B8, 0x20, 0xB9C8, 0xC6B0, 0xC2A4)   # "heart mouse"
-    $txtOff   = -join [char[]](0xB044, 0xAE30)                                 # "turn off"
+    $txtOn    = -join [char[]](0xCF1C, 0xAE30)                                 # "on"
+    $txtOff   = -join [char[]](0xB044, 0xAE30)                                 # "off"
+    $txtQuit  = -join [char[]](0xC885, 0xB8CC)                                 # "quit"
+    $txtAuto  = -join [char[]](0xC708, 0xB3C4, 0xC6B0, 0x20, 0xC2DC, 0xC791, 0xD560, 0x20, 0xB54C, 0x20, 0xC790, 0xB3D9, 0x20, 0xC2E4, 0xD589)  # "run when Windows starts"
     $script:HeartChar = [string][char]0x2665
 
     $script:rand   = New-Object System.Random
@@ -72,26 +75,76 @@ public static class HeartNative {
     $ex = [HeartNative]::GetWindowLong($hwnd, -20)
     [void][HeartNative]::SetWindowLong($hwnd, -20, ($ex -bor 0x20 -bor 0x80 -bor 0x08000000))
 
-    # ---- tray icon with a "turn off" menu ----
-    $bmp = New-Object System.Drawing.Bitmap(32, 32)
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $pink = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 77, 109))
-    $g.FillEllipse($pink, 2, 4, 15, 15)
-    $g.FillEllipse($pink, 15, 4, 15, 15)
-    $tri = [System.Drawing.Point[]]@(
-        (New-Object System.Drawing.Point(3, 15)),
-        (New-Object System.Drawing.Point(29, 15)),
-        (New-Object System.Drawing.Point(16, 30)))
-    $g.FillPolygon($pink, $tri)
-    $g.Dispose()
+    # ---- tray icon: on / off / run at startup / quit ----
+    function New-HeartIcon([int]$r, [int]$gr, [int]$b) {
+        $bmp = New-Object System.Drawing.Bitmap(32, 32)
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $br = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, $r, $gr, $b))
+        $g.FillEllipse($br, 2, 4, 15, 15)
+        $g.FillEllipse($br, 15, 4, 15, 15)
+        $tri = [System.Drawing.Point[]]@(
+            (New-Object System.Drawing.Point(3, 15)),
+            (New-Object System.Drawing.Point(29, 15)),
+            (New-Object System.Drawing.Point(16, 30)))
+        $g.FillPolygon($br, $tri)
+        $g.Dispose()
+        return [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+    }
+    $script:iconOn  = New-HeartIcon 255 77 109     # pink = on
+    $script:iconOff = New-HeartIcon 150 150 150    # gray = off
+
+    $script:enabled = $true
+    $script:runKey  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    $script:runName = 'CareerCatcherHeartMouse'
+    $script:runCmd  = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "' + $PSCommandPath + '"'
+
+    function Set-HeartEnabled([bool]$on) {
+        $script:enabled = $on
+        if ($on) {
+            $script:lastX = -9999
+            $script:lastY = -9999
+            $script:tray.Icon = $script:iconOn
+        } else {
+            $script:canvas.Children.Clear()
+            $script:hearts.Clear()
+            $script:tray.Icon = $script:iconOff
+        }
+        $script:itemOn.Checked  = $on
+        $script:itemOff.Checked = -not $on
+    }
 
     $script:tray = New-Object System.Windows.Forms.NotifyIcon
-    $script:tray.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+    $script:tray.Icon = $script:iconOn
     $script:tray.Text = $txtTitle
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
-    $item = $menu.Items.Add($txtOff)
-    $item.Add_Click({ $script:tray.Visible = $false; $script:win.Close() })
+    $script:itemOn   = $menu.Items.Add($txtOn)
+    $script:itemOff  = $menu.Items.Add($txtOff)
+    [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+    $script:itemAuto = $menu.Items.Add($txtAuto)
+    $script:itemQuit = $menu.Items.Add($txtQuit)
+    $script:itemOn.Checked = $true
+    $script:itemAuto.Checked = [bool](Get-ItemProperty -Path $script:runKey -Name $script:runName -ErrorAction SilentlyContinue)
+
+    $script:itemOn.Add_Click({ Set-HeartEnabled $true })
+    $script:itemOff.Add_Click({ Set-HeartEnabled $false })
+    $script:itemAuto.Add_Click({
+        try {
+            if ($script:itemAuto.Checked) {
+                Remove-ItemProperty -Path $script:runKey -Name $script:runName -ErrorAction Stop
+                $script:itemAuto.Checked = $false
+            } else {
+                Set-ItemProperty -Path $script:runKey -Name $script:runName -Value $script:runCmd -ErrorAction Stop
+                $script:itemAuto.Checked = $true
+            }
+        } catch { }
+    })
+    $script:itemQuit.Add_Click({ $script:tray.Visible = $false; $script:win.Close() })
+    # left click on the icon toggles on/off
+    $script:tray.Add_MouseClick({
+        param($s, $e)
+        if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Set-HeartEnabled (-not $script:enabled) }
+    })
     $script:tray.ContextMenuStrip = $menu
     $script:tray.Visible = $true
 
@@ -116,7 +169,7 @@ public static class HeartNative {
             $dy = $p.Y - $script:lastY
             $moved = ($dx * $dx + $dy * $dy) -ge ($script:SpawnEvery * $script:SpawnEvery)
 
-            if ($moved) {
+            if ($moved -and $script:enabled) {
                 $first = ($script:lastX -eq -9999)
                 $script:lastX = $p.X
                 $script:lastY = $p.Y
