@@ -1,4 +1,4 @@
-status: asked
+status: superseded
 slack_thread: https://cc-a-hq.slack.com/archives/C0C6ACW2ML7/p1796601183309779
 slack_ts: 1796601183.309779
 후보:
