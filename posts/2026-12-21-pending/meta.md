@@ -1,4 +1,4 @@
-status: asked
+status: superseded (2026-12-28 새 후보 질문으로 대체, 무응답)
 slack_thread: https://cc-a-hq.slack.com/archives/C0C6ACW2ML7/p1797810776565839
 slack_ts: 1797810776.565839
 후보:
