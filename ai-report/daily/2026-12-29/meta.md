@@ -1,4 +1,4 @@
-status: drafted        # drafted → sent
+status: not_sent       # 슬랙 전송이 승인 대기로 멈춤. 소식은 2026-12-30 리포트에 합쳐 발송
 type: daily
 collected_via: page    # 채널 /videos 페이지 + WebSearch 교차확인
 window: 최근 24시간 새 영상 2개 → 3건 수록(뉴스 모음 영상 1개의 제목 속 소식)
