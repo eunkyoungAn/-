@@ -1,4 +1,4 @@
-status: drafted        # drafted → sent
+status: not_sent       # 슬랙 전송 요청을 사용자가 거절함. 다음 리포트에 자동으로 합치지 않음(요청 시에만)
 type: daily
 collected_via: page    # 채널 /videos 페이지 + WebSearch 교차확인
 window: 최근 24시간 새 영상 3개 → 2건 수록
